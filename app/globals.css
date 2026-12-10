@@ -1,11 +1,11 @@
 :root {
-  --bg: #ffffff;
-  --card-bg: #fafafa;
-  --text: #111827;
-  --muted: #6b7280;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --border: #e5e7eb;
+  --bg: #ebd3a2;
+  --bg-grad-end: #f5e6c8;
+  --card: #fff8ec;
+  --ink: #111314;
+  --accent: #d96629;
+  --accent-hover: #b84f1f;
+  --border: #e5d3ae;
   --radius: 16px;
 }
 
@@ -16,8 +16,9 @@
 
 body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  background: linear-gradient(to bottom, var(--bg), var(--bg-grad-end));
+  background-color: var(--bg);
+  color: var(--ink);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -32,10 +33,10 @@ body {
 }
 
 .card {
-  background: var(--card-bg);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 18px rgba(81, 64, 36, 0.12);
   padding: 2rem;
   width: 100%;
   max-width: 480px;
@@ -45,10 +46,12 @@ h1 {
   font-size: 2rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
+  color: var(--ink);
 }
 
 .subtitle {
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.8;
   margin-bottom: 1.5rem;
 }
 
@@ -65,14 +68,14 @@ fieldlabel {
   border: 1px solid var(--border);
   border-radius: 10px;
   font-size: 1rem;
-  background: #fff;
-  color: var(--text);
+  background: #fffdf5;
+  color: var(--ink);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(217, 102, 41, 0.25);
 }
 
 .actions {
@@ -87,7 +90,7 @@ fieldlabel {
   border: none;
   border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--ink);
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
@@ -99,31 +102,31 @@ fieldlabel {
 }
 
 .btn:disabled {
-  background: #9ca3af;
+  background: #a8a39b;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: #fff;
-  color: var(--accent);
-  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
 }
 
 .btn-secondary:hover {
-  background: #f3f6ff;
+  background: rgba(17, 19, 20, 0.06);
 }
 
 .status {
   margin-top: 1.25rem;
   padding: 1rem;
   border-radius: 10px;
-  background: #f3f6ff;
-  color: var(--accent);
+  background: rgba(217, 102, 41, 0.12);
+  color: var(--ink);
 }
 
 .status-error {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #f4d6cf;
+  color: #7a1b14;
 }
 
 .placeholder {
@@ -131,7 +134,8 @@ fieldlabel {
   padding: 1rem;
   border: 1px dashed var(--border);
   border-radius: 10px;
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
   font-size: 0.9rem;
 }
 
