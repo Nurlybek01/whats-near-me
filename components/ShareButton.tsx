@@ -24,8 +24,9 @@ export default function ShareButton({ event }: { event: Event }) {
       try {
         await navigator.share({ title: event.title, text, url });
         setCopied(false);
-      } catch {
-        if ((error as unknown as { name?: string }).name !== "AbortError") {
+      } catch (error) {
+        const abort = (error as { name?: string }).name === "AbortError";
+        if (!abort) {
           // Пользователь отменил шаринг — не показываем ошибку.
         }
         setCopied(false);

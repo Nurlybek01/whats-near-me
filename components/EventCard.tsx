@@ -20,6 +20,10 @@ export default function EventCard({ event }: { event: Event }) {
     minute: "2-digit",
   });
 
+  const distanceText = typeof event.distanceKm === "number" && isFinite(event.distanceKm)
+    ? ` ≈ ${event.distanceKm.toFixed(1)} км`
+    : "";
+
   return (
     <div style={styles.card}>
       <div style={styles.emoji}>{event.emoji}</div>
@@ -27,7 +31,10 @@ export default function EventCard({ event }: { event: Event }) {
         <h3 style={styles.title}>{event.title}</h3>
         <span style={styles.category}>{CATEGORY_LABELS[event.category]}</span>
       </div>
-      <p style={styles.venue}>{event.venue}</p>
+      <p style={styles.venue}>
+        {event.venue}
+        {distanceText ? <span style={styles.distance}>{distanceText}</span> : null}
+      </p>
       <p style={styles.dateTime}>
         {dateStr}, {timeStr}
       </p>
@@ -79,6 +86,11 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: "0.95rem",
     color: "#111314",
     margin: "0.25rem 0 0.15rem",
+  },
+  distance: {
+    fontWeight: 500,
+    color: "#d96629",
+    marginLeft: "0.25rem",
   },
   dateTime: {
     fontSize: "0.9rem",
