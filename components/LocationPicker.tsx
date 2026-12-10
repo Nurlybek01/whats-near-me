@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback, FormEvent } from "react";
+import EventList from "./EventList";
+import type { Event } from "@/lib/types";
 
 interface Coordinates {
   latitude: number;
@@ -13,12 +15,13 @@ export default function LocationPicker() {
   const [selectedCity, setSelectedCity] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [eventsShown, setEventsShown] = useState(false);
+  const [events, setEvents] = useState<Event[]>([]);
 
   const handleDetect = useCallback(() => {
     setLoading(true);
     setError(null);
     setCoordinates(null);
+    setEvents([]);
 
     if (!navigator.geolocation) {
       setLoading(false);
@@ -27,10 +30,28 @@ export default function LocationPicker() {
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude } = position.coords;
         setCoordinates({ latitude, longitude });
-        setLoading(false);
+
+        try {
+          const res = await fetch(
+            `/api/events?lat=${latitude.toFixed(6)}&lng=${longitude.toFixed(6)}`
+          );
+          if (!res.ok) {
+            setError("Не удалось загрузить события.");
+            setEvents([]);
+          } else {
+            const data = await res.json();
+            setEvents(data.events as Event[]);
+            setError(null);
+          }
+        } catch {
+          setError("Ошибка сети при загрузке событий.");
+          setEvents([]);
+        } finally {
+          setLoading(false);
+        }
       },
       (err) => {
         setLoading(false);
@@ -55,7 +76,25 @@ export default function LocationPicker() {
       e.preventDefault();
       if (city.trim()) {
         setSelectedCity(city.trim());
-        setEventsShown(true);
+        setLoading(true);
+        setError(null);
+        setEvents([]);
+
+        fetch(`/api/events?city=${encodeURIComponent(city.trim())}`)
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error("Не удалось загрузить события.");
+            }
+            return res.json();
+          })
+          .then((data) => {
+            setEvents(data.events as Event[]);
+            setLoading(false);
+          })
+          .catch(() => {
+            setError("Не удалось загрузить события.");
+            setLoading(false);
+          });
       }
     },
     [city]
@@ -107,14 +146,18 @@ export default function LocationPicker() {
         <div className="result">{coordsText}</div>
       )}
 
-      {eventsShown ? (
-        selectedCity && (
-          <div className="result" style={{ marginTop: "1rem" }}>
-            Город: {selectedCity}
-          </div>
-        )
-      ) : (
+      {!loading && events.length > 0 && (
+        <EventList events={events} />
+      )}
+
+      {!loading && events.length === 0 && !selectedCity && !coordinates && (
         <div className="placeholder">Здесь появятся события на ближайшие 3 дня</div>
+      )}
+
+      {!loading && coordinates && events.length === 0 && (
+        <p style={{ color: "var(--ink)", opacity: 0.85, marginTop: "1rem" }}>
+          Координаты определены, но события для этой локации не найдены.
+        </p>
       )}
     </div>
   );
