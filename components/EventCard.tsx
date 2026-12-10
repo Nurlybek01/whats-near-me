@@ -1,4 +1,5 @@
 import type { Event } from "@/lib/types";
+import ShareButton from "./ShareButton";
 
 const CATEGORY_LABELS: Record<Event["category"], string> = {
   concert: "Концерт",
@@ -32,6 +33,9 @@ export default function EventCard({ event }: { event: Event }) {
       </p>
       <p style={styles.price}>{event.price}</p>
       <p style={styles.description}>{event.description}</p>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <ShareButton event={event} />
+      </div>
     </div>
   );
 }
