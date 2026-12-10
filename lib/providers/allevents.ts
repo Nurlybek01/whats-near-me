@@ -30,7 +30,6 @@ const CATEGORY_BY_KEYWORD: ReadonlyArray<{ keyword: string; category: EventCateg
 ];
 
 type MappedEvent = Omit<Event, "category" | "emoji"> & {
-  _rawName: string;
   _category: EventCategory;
 };
 
@@ -95,7 +94,6 @@ function mapEvent(raw: AlmatyApiEvent): MappedEvent | null {
     return {
       id: String(raw.id),
       title: rawName,
-      _rawName,
       _category: category,
       city: "Алматы",
       venue: venueName,
@@ -157,7 +155,7 @@ export async function fetchAlmatyEvents(): Promise<Event[] | null> {
       return null;
     }
 
-    const events: Event[] = mapped.map((item): Event => ({
+    const events: Event[] = mapped.map((item) => ({
       id: item.id,
       title: item.title,
       category: item._category,

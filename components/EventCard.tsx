@@ -7,6 +7,7 @@ const CATEGORY_LABELS: Record<Event["category"], string> = {
   sport: "Спорт",
   food: "Еда",
   holiday: "Праздник",
+  other: "Событие",
 };
 
 export default function EventCard({ event }: { event: Event }) {

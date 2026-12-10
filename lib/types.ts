@@ -13,4 +13,5 @@ export interface Event {
   lat: number;
   lng: number;
   sourceUrl?: string;
+  distanceKm?: number;
 }

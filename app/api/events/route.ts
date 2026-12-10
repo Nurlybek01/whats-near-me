@@ -4,6 +4,8 @@ import { haversine } from "@/lib/distance";
 import { fetchAlmatyEvents } from "@/lib/providers/allevents";
 import type { Event } from "@/lib/types";
 
+type EventWithDistance = Event & { distanceKm: number };
+
 function parseCoords(raw: string | null): number | null {
   if (raw === null) {
     return null;
@@ -59,9 +61,8 @@ export async function GET(request: NextRequest) {
       distanceKm: haversine(lat, lng, event.lat, event.lng),
     }));
 
-    result = [...result].sort(
-      (a: Event & { distanceKm: number }, b: Event & { distanceKm: number }) =>
-        a.distanceKm - b.distanceKm
+    result = ([...result] as EventWithDistance[]).sort(
+      (a, b) => a.distanceKm - b.distanceKm
     );
   } else {
     result = [...result].sort((a: Event, b: Event) =>
