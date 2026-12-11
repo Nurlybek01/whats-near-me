@@ -14,4 +14,5 @@ export interface Event {
   lng: number;
   sourceUrl?: string;
   distanceKm?: number;
+  isDemo?: boolean;
 }

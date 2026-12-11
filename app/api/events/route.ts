@@ -6,6 +6,18 @@ import type { Event } from "@/lib/types";
 
 type EventWithDistance = Event & { distanceKm: number };
 
+const TIMEFRAME_DAYS = 3;
+
+function isWithinDays(dateText: string, days: number): boolean {
+  const eventTime = new Date(dateText).getTime();
+  if (Number.isNaN(eventTime)) {
+    return false;
+  }
+  const now = Date.now();
+  const cutoff = now + days * 24 * 60 * 60 * 1000;
+  return eventTime >= now && eventTime <= cutoff;
+}
+
 function parseCoords(raw: string | null): number | null {
   if (raw === null) {
     return null;
@@ -42,19 +54,34 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // Сначала пробуем реальный API, при отказе используем моки.
+  // Сначала пробуем реальный API.
   const fetchedEvents = await fetchAlmatyEvents();
-  const source = fetchedEvents?.length ? fetchedEvents : mockEvents;
 
-  let filtered = source;
+  let realEvents: Event[];
+  if (fetchedEvents && fetchedEvents.length) {
+    realEvents = fetchedEvents.filter((event: Event) =>
+      isWithinDays(event.date, TIMEFRAME_DAYS)
+    );
+  } else {
+    realEvents = [];
+  }
+
+  let result: Event[];
+  if (realEvents.length > 0) {
+    result = realEvents;
+  } else {
+    result = mockEvents.map((mock: Event) => ({
+      ...mock,
+      isDemo: true,
+    }));
+  }
+
   if (city && city.trim()) {
     const cityLower = city.trim().toLowerCase();
-    filtered = filtered.filter((event: Event) =>
+    result = result.filter((event: Event) =>
       event.city.toLowerCase() === cityLower
     );
   }
-
-  let result = filtered;
   if (lat !== null && lng !== null) {
     result = result.map((event: Event) => ({
       ...event,

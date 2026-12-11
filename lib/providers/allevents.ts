@@ -11,6 +11,7 @@ interface AlmatyApiEvent {
     longitude?: number | null;
   };
   offers?: Array<{ label?: string; price?: string }>;
+  date_label?: string | null;
 }
 
 interface AlmatyApiResponse {
@@ -67,7 +68,18 @@ function mapEvent(raw: AlmatyApiEvent): MappedEvent | null {
   }
 
   const rawStart = raw.start?.trim();
-  if (!rawStart) {
+
+  let dateText: string;
+  if (rawStart) {
+    dateText = rawStart;
+  } else if (raw.date_label) {
+    dateText = String(raw.date_label).trim();
+  } else {
+    return null;
+  }
+
+  const parsedDate = new Date(dateText);
+  if (Number.isNaN(parsedDate.getTime())) {
     return null;
   }
 
@@ -83,6 +95,8 @@ function mapEvent(raw: AlmatyApiEvent): MappedEvent | null {
     return null;
   }
 
+  const dateTextUsed = dateText;
+
   const category: EventCategory = detectCategory(rawName);
   const price =
     raw.offers?.[0]?.label ??
@@ -97,7 +111,7 @@ function mapEvent(raw: AlmatyApiEvent): MappedEvent | null {
       _category: category,
       city: "Алматы",
       venue: venueName,
-      date: rawStart,
+      date: dateTextUsed,
       price: priceText || "бесплатно",
       description: "Подробности и билеты на AllEvents",
       lat,

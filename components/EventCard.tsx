@@ -31,6 +31,7 @@ export default function EventCard({ event }: { event: Event }) {
       <div style={styles.titleRow}>
         <h3 style={styles.title}>{event.title}</h3>
         <span style={styles.category}>{CATEGORY_LABELS[event.category]}</span>
+        {event.isDemo ? <span style={styles.demoBadge}>Демо</span> : null}
       </div>
       <p style={styles.venue}>
         {event.venue}
@@ -82,6 +83,16 @@ const styles: Record<string, React.CSSProperties> = {
     padding: "0.2rem 0.5rem",
     borderRadius: "20px",
     whiteSpace: "nowrap",
+  },
+  demoBadge: {
+    fontSize: "0.7rem",
+    color: "#57534e",
+    backgroundColor: "#e7e5e4",
+    padding: "0.1rem 0.35rem",
+    borderRadius: "20px",
+    whiteSpace: "nowrap",
+    marginLeft: "0.4rem",
+    fontWeight: 400,
   },
   venue: {
     fontSize: "0.95rem",
