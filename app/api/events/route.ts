@@ -76,12 +76,18 @@ export async function GET(request: NextRequest) {
     }));
   }
 
+  const category = searchParams.get("category");
+  if (category && category !== "all") {
+    result = result.filter((event: Event) => event.category === category);
+  }
+
   if (city && city.trim()) {
     const cityLower = city.trim().toLowerCase();
     result = result.filter((event: Event) =>
       event.city.toLowerCase() === cityLower
     );
   }
+
   if (lat !== null && lng !== null) {
     result = result.map((event: Event) => ({
       ...event,

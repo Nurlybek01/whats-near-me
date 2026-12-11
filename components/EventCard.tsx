@@ -21,9 +21,14 @@ export default function EventCard({ event }: { event: Event }) {
     minute: "2-digit",
   });
 
-  const distanceText = typeof event.distanceKm === "number" && isFinite(event.distanceKm)
-    ? ` ≈ ${event.distanceKm.toFixed(1)} км`
+  const distanceKm = event.distanceKm;
+  const hasDistance = typeof distanceKm === "number" && isFinite(distanceKm);
+
+  const distanceText = hasDistance
+    ? `≈ ${distanceKm.toFixed(1)} км`
     : "";
+
+  const isFromCenter = false;
 
   return (
     <div style={styles.card}>
@@ -35,7 +40,12 @@ export default function EventCard({ event }: { event: Event }) {
       </div>
       <p style={styles.venue}>
         {event.venue}
-        {distanceText ? <span style={styles.distance}>{distanceText}</span> : null}
+        {hasDistance && (
+          <span style={styles.distance}>
+            {distanceText}
+            {isFromCenter ? <span style={styles.distanceNote}> от центра</span> : null}
+          </span>
+        )}
       </p>
       <p style={styles.dateTime}>
         {dateStr}, {timeStr}
@@ -102,6 +112,11 @@ const styles: Record<string, React.CSSProperties> = {
   distance: {
     fontWeight: 500,
     color: "#d96629",
+    marginLeft: "0.25rem",
+  },
+  distanceNote: {
+    fontSize: "0.75rem",
+    color: "#8a7f6b",
     marginLeft: "0.25rem",
   },
   dateTime: {
